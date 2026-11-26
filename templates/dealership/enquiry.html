@@ -1,0 +1,211 @@
+{% extends 'dealership/base.html' %}
+{% load static %}
+
+{% block title %}Contact & Enquiries | Gihan Motors{% endblock %}
+
+{% block content %}
+<div class="py-4 bg-white border-bottom">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'dealership:home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Contact & Enquiries</li>
+      </ol>
+    </nav>
+    <h1 class="font-serif display-6 mb-1" style="color: var(--vm-forest-primary);">Concierge Enquiries & Contact</h1>
+    <p class="text-muted mb-0 small">
+      Direct correspondence with our Homagama vehicle sales desk, private financing team, and acquisitions department.
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Left Column: Form & CAPTCHA -->
+    <div class="col-lg-8">
+      <div class="bg-white p-4 p-md-5 rounded-3 border shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="rounded-circle p-3 text-warning bg-light fs-3">
+            <i class="bi bi-chat-left-quote-fill"></i>
+          </div>
+          <div>
+            <h3 class="font-serif fs-4 mb-0" style="color: var(--vm-forest-primary);">Send an Email Enquiry</h3>
+            <small class="text-muted">Our executive client team responds within 24 hours.</small>
+          </div>
+        </div>
+
+        {% if selected_car %}
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-4" style="background-color: var(--vm-forest-subtle); border: 1px solid rgba(11, 43, 32, 0.15);">
+            {% if selected_car.image %}
+              <img src="{{ selected_car.image.url }}" alt="{{ selected_car.display_title }}" style="width: 80px; height: 55px; object-fit: cover; border-radius: 4px;">
+            {% endif %}
+            <div class="flex-grow-1">
+              <span class="badge bg-warning text-dark mb-1">Vehicle Selected</span>
+              <h6 class="mb-0 fw-bold">{{ selected_car.year }} {{ selected_car.make.name }} {{ selected_car.model }}</h6>
+              <small class="text-muted">{{ selected_car.price|floatformat:2 }}</small>
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'dealership:enquiry' %}" id="enquiry-form">
+          {% csrf_token %}
+
+          <!-- Associated Car (Optional) -->
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Vehicle Reference (Optional)</label>
+            {{ form.car }}
+            {% if form.car.errors %}
+              <div class="text-danger small mt-1">{{ form.car.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Name & Email -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Your Full Name <span class="text-danger">*</span></label>
+              {{ form.name }}
+              {% if form.name.errors %}
+                <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Email Address <span class="text-danger">*</span></label>
+              {{ form.email }}
+              {% if form.email.errors %}
+                <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Phone & Category -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Contact Phone <span class="text-danger">*</span></label>
+              {{ form.phone }}
+              {% if form.phone.errors %}
+                <div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Enquiry Category <span class="text-danger">*</span></label>
+              {{ form.enquiry_type }}
+              {% if form.enquiry_type.errors %}
+                <div class="text-danger small mt-1">{{ form.enquiry_type.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Subject -->
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Subject / Topic <span class="text-danger">*</span></label>
+            {{ form.subject }}
+            {% if form.subject.errors %}
+              <div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Message -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">Your Message <span class="text-danger">*</span></label>
+            {{ form.message }}
+            {% if form.message.errors %}
+              <div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Security Verification: CAPTCHA -->
+          <div class="mb-4 p-3 bg-light rounded-3 border">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <label class="form-label fw-bold small text-uppercase mb-0">
+                <i class="bi bi-shield-lock-fill text-warning me-1"></i> Security Verification (CAPTCHA) <span class="text-danger">*</span>
+              </label>
+              <button type="button" class="btn btn-refresh-captcha btn-sm" id="btn-refresh-captcha">
+                <i class="bi bi-arrow-clockwise"></i> Refresh Challenge
+              </button>
+            </div>
+            <p class="small text-muted mb-2">Please calculate or solve the challenge in the security image below to prevent automated spam:</p>
+
+            <div class="captcha-container">
+              <div class="captcha-img-box">
+                <img id="captcha-image-img" src="{{ captcha_image }}" alt="Security CAPTCHA Challenge" style="height: 52px; display: block;">
+              </div>
+              <div style="max-width: 170px;" class="flex-grow-1">
+                {{ form.captcha }}
+              </div>
+            </div>
+
+            {% if form.captcha.errors %}
+              <div class="text-danger small fw-bold mt-2">
+                <i class="bi bi-exclamation-circle-fill me-1"></i> {{ form.captcha.errors.0 }}
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Submit Button -->
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-gold btn-lg py-3">
+              <i class="bi bi-send-fill me-2"></i> Send Email Enquiry
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Contact Coordinates & Hours -->
+    <div class="col-lg-4">
+      <!-- Direct Contact Card -->
+      <div class="bg-white p-4 rounded-3 border shadow-sm mb-4">
+        <h4 class="font-serif fs-5 mb-3" style="color: var(--vm-forest-primary);">
+          <i class="bi bi-building text-warning me-2"></i>Showroom Coordinates
+        </h4>
+
+        <div class="mb-3">
+          <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.7rem;">Headquarters</small>
+          <p class="mb-0">
+            <strong>Gihan Motors Showroom</strong><br>
+            No: 215 E, Kandalanda<br>
+            Homagama, Sri Lanka
+          </p>
+        </div>
+
+        <div class="mb-3">
+          <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.7rem;">Telephone Communications</small>
+          <p class="mb-0">
+            Sales & Acquisition: <strong>078 135 6017</strong><br>
+            Customer Care: <strong>078 135 6017</strong>
+          </p>
+        </div>
+
+        <div class="mb-3">
+          <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.7rem;">Electronic Mail</small>
+          <p class="mb-0">
+            General Inquiries: <a href="mailto:info@gihanmotors.lk">info@gihanmotors.lk</a><br>
+            Client Services: <a href="mailto:sales@gihanmotors.lk">sales@gihanmotors.lk</a>
+          </p>
+        </div>
+
+        <div class="mb-0">
+          <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.7rem;">Operating Hours</small>
+          <ul class="list-unstyled small mb-0 mt-1">
+            <li class="d-flex justify-content-between py-1 border-bottom"><span>Monday - Friday</span> <strong>08:30 - 18:30</strong></li>
+            <li class="d-flex justify-content-between py-1 border-bottom"><span>Saturday</span> <strong>09:00 - 17:30</strong></li>
+            <li class="d-flex justify-content-between py-1"><span>Sunday & Bank Holidays</span> <strong>By Private Appointment</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Part Exchange & Finance Assistance -->
+      <div class="p-4 rounded-3 text-white" style="background: var(--vm-forest-dark); border: 1px solid rgba(197, 155, 63, 0.3);">
+        <h5 class="font-serif text-warning mb-2"><i class="bi bi-gem me-2"></i>Sell or Part-Exchange</h5>
+        <p class="small text-white-50 mb-3">
+          We purchase exceptional luxury, classic, and supercar models outright with prompt funding and nationwide collection.
+        </p>
+        <a href="tel:0781356017" class="btn btn-outline-gold btn-sm w-100">
+          <i class="bi bi-telephone me-1"></i> Speak to Acquisitions
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

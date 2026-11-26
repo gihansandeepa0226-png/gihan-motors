@@ -1,0 +1,65 @@
+{% extends 'dealership/base.html' %}
+{% load static %}
+
+{% block title %}Staff Authentication | Gihan Motors Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5 my-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="bg-white p-4 p-md-5 rounded-3 border shadow-md">
+        <!-- Brand Monogram -->
+        <div class="text-center mb-4">
+          <div class="brand-emblem mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.5rem;">G</div>
+          <h2 class="font-serif fs-3 mb-1" style="color: var(--vm-forest-primary);">Staff Portal Login</h2>
+          <p class="text-muted small">Restricted administrative access for Gihan Motors personnel</p>
+        </div>
+
+        <form method="POST" action="{% url 'dealership:login' %}">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">
+              {{ form.non_field_errors.0 }}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Username</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" class="form-control" placeholder="Enter username" required autofocus autocomplete="username">
+            </div>
+            {% if form.username.errors %}
+              <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+            </div>
+            {% if form.password.errors %}
+              <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="d-grid gap-2 mb-3">
+            <button type="submit" class="btn btn-gold py-2">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Staff Area
+            </button>
+          </div>
+        </form>
+
+        <div class="p-3 bg-light rounded-3 border small text-muted text-center mt-3">
+          <i class="bi bi-lock-fill text-warning me-1"></i>
+          Authorised personnel only. Contact your system administrator if you have forgotten your login details.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
