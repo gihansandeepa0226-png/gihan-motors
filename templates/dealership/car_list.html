@@ -1,0 +1,321 @@
+{% extends 'dealership/base.html' %}
+{% load static %}
+
+{% block title %}Current Stock & Inventory | Gihan Motors{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="py-4 bg-white border-bottom">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'dealership:home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Showroom Inventory</li>
+      </ol>
+    </nav>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h1 class="font-serif display-6 mb-1" style="color: var(--vm-forest-primary);">Showroom Inventory</h1>
+        <p class="text-muted mb-0 small">
+          Explore our certified pre-owned and prestige new vehicles currently in our Homagama showroom.
+        </p>
+      </div>
+      <div>
+        <a href="{% url 'dealership:test_drive' %}" class="btn btn-gold btn-sm">
+          <i class="bi bi-calendar2-check-fill me-1"></i> Book a Test Drive
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <!-- Filter Sidebar -->
+    <div class="col-lg-3">
+      <div class="filter-card sticky-top" style="top: 90px; z-index: 5;">
+        <div class="d-flex justify-content-between align-items-center filter-header">
+          <span><i class="bi bi-sliders text-warning me-2"></i>Filter Inventory</span>
+          {% if selected_make or selected_min_price or selected_max_price or selected_body_type or selected_fuel_type or selected_transmission or search_query or selected_availability != 'available' %}
+            <a href="{% url 'dealership:car_list' %}" class="btn btn-sm btn-link text-danger p-0 text-decoration-none small">
+              <i class="bi bi-x-circle me-1"></i>Reset
+            </a>
+          {% endif %}
+        </div>
+
+        <form method="GET" action="{% url 'dealership:car_list' %}" id="inventory-filter-form">
+          <!-- Text Search -->
+          <div class="mb-3">
+            <label class="filter-group-title">Keyword Search</label>
+            <div class="input-group">
+              <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="e.g. Porsche, AMG, Hybrid...">
+              <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+
+          <!-- Make / Manufacturer Filter -->
+          <div class="mb-3">
+            <label class="filter-group-title">Manufacturer / Make</label>
+            <select name="make" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="">All Makes</option>
+              {% for make in makes %}
+                <option value="{{ make.slug }}" {% if selected_make == make.slug %}selected{% endif %}>
+                  {{ make.name }} ({{ make.car_count }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Price Range Filter (Min & Max) -->
+          <div class="mb-3">
+            <label class="filter-group-title">Price Range (Rs.)</label>
+            <div class="row g-2">
+              <div class="col-6">
+                <input type="number" name="min_price" value="{{ selected_min_price }}" placeholder="Min Rs." class="form-control form-control-sm" step="1000">
+              </div>
+              <div class="col-6">
+                <input type="number" name="max_price" value="{{ selected_max_price }}" placeholder="Max Rs." class="form-control form-control-sm" step="1000">
+              </div>
+            </div>
+          </div>
+
+          <!-- Body Style Filter -->
+          <div class="mb-3">
+            <label class="filter-group-title">Body Style</label>
+            <select name="body_type" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="">All Body Styles</option>
+              {% for b_val, b_label in body_types %}
+                <option value="{{ b_val }}" {% if selected_body_type == b_val %}selected{% endif %}>{{ b_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Fuel Type Filter -->
+          <div class="mb-3">
+            <label class="filter-group-title">Fuel & Powertrain</label>
+            <select name="fuel_type" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="">All Powertrains</option>
+              {% for f_val, f_label in fuel_types %}
+                <option value="{{ f_val }}" {% if selected_fuel_type == f_val %}selected{% endif %}>{{ f_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Transmission Filter -->
+          <div class="mb-3">
+            <label class="filter-group-title">Transmission</label>
+            <select name="transmission" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="">All Transmissions</option>
+              {% for t_val, t_label in transmissions %}
+                <option value="{{ t_val }}" {% if selected_transmission == t_val %}selected{% endif %}>{{ t_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Availability Filter -->
+          <div class="mb-3">
+            <label class="filter-group-title">Stock Status</label>
+            <select name="availability" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="available" {% if selected_availability == 'available' %}selected{% endif %}>In Stock Only (Available)</option>
+              <option value="sold" {% if selected_availability == 'sold' %}selected{% endif %}>Sold Archive</option>
+              <option value="all" {% if selected_availability == 'all' %}selected{% endif %}>All Vehicles (Including Sold)</option>
+            </select>
+          </div>
+
+          <!-- Hidden sorting persistence -->
+          <input type="hidden" name="sort" value="{{ selected_sort }}">
+
+          <!-- Apply Filter Button -->
+          <button type="submit" class="btn btn-forest btn-sm w-100">
+            <i class="bi bi-funnel-fill me-1"></i> Apply Filters
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Inventory Results Area -->
+    <div class="col-lg-9">
+      <!-- Toolbar: Count, Active Pills, Sort by -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 bg-white p-3 rounded-3 border mb-4 shadow-sm">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold text-dark fs-6">{{ total_results }}</span>
+          <span class="text-muted small">luxury vehicle{{ total_results|pluralize }} found</span>
+        </div>
+
+        <!-- Sort By Dropdown -->
+        <div class="d-flex align-items-center gap-2">
+          <label class="small text-muted fw-bold text-nowrap mb-0"><i class="bi bi-arrow-down-up me-1"></i>Sort By:</label>
+          <form method="GET" action="{% url 'dealership:car_list' %}" class="d-inline">
+            <!-- Include existing filters as hidden inputs to keep them during sort -->
+            {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+            {% if selected_make %}<input type="hidden" name="make" value="{{ selected_make }}">{% endif %}
+            {% if selected_min_price %}<input type="hidden" name="min_price" value="{{ selected_min_price }}">{% endif %}
+            {% if selected_max_price %}<input type="hidden" name="max_price" value="{{ selected_max_price }}">{% endif %}
+            {% if selected_body_type %}<input type="hidden" name="body_type" value="{{ selected_body_type }}">{% endif %}
+            {% if selected_fuel_type %}<input type="hidden" name="fuel_type" value="{{ selected_fuel_type }}">{% endif %}
+            {% if selected_transmission %}<input type="hidden" name="transmission" value="{{ selected_transmission }}">{% endif %}
+            {% if selected_availability %}<input type="hidden" name="availability" value="{{ selected_availability }}">{% endif %}
+
+            <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()" style="min-width: 210px;">
+              <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Additions</option>
+              <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High (Rs.)</option>
+              <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low (Rs.)</option>
+              <option value="mileage_asc" {% if selected_sort == 'mileage_asc' %}selected{% endif %}>Mileage: Lowest First</option>
+              <option value="year_desc" {% if selected_sort == 'year_desc' %}selected{% endif %}>Model Year: Newest</option>
+            </select>
+          </form>
+        </div>
+      </div>
+
+      <!-- Active Filters Summary Tags -->
+      {% if selected_make or selected_min_price or selected_max_price or selected_body_type or selected_fuel_type or selected_transmission or search_query %}
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="small text-muted fw-bold">Active Filters:</span>
+          {% if search_query %}
+            <span class="active-pill">Keyword: "{{ search_query }}"</span>
+          {% endif %}
+          {% if selected_make %}
+            <span class="active-pill">Make: {{ selected_make|title }}</span>
+          {% endif %}
+          {% if selected_min_price %}
+            <span class="active-pill">Min Rs. {{ selected_min_price }}</span>
+          {% endif %}
+          {% if selected_max_price %}
+            <span class="active-pill">Max Rs. {{ selected_max_price }}</span>
+          {% endif %}
+          {% if selected_body_type %}
+            <span class="active-pill">{{ selected_body_type }}</span>
+          {% endif %}
+          {% if selected_fuel_type %}
+            <span class="active-pill">{{ selected_fuel_type }}</span>
+          {% endif %}
+          {% if selected_transmission %}
+            <span class="active-pill">{{ selected_transmission }}</span>
+          {% endif %}
+          <a href="{% url 'dealership:car_list' %}" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-pill small">Clear All</a>
+        </div>
+      {% endif %}
+
+      <!-- Cars Grid -->
+      {% if cars %}
+        <div class="row g-4">
+          {% for car in cars %}
+            <div class="col-md-6 col-xl-4">
+              <div class="car-card">
+                <div class="car-card-img-wrap">
+                  {% if car.is_sold %}
+                    <span class="badge-sold-ribbon">SOLD</span>
+                  {% elif car.is_featured %}
+                    <span class="badge-featured-tag"><i class="bi bi-star-fill me-1"></i> Featured</span>
+                  {% else %}
+                    <span class="badge-available-tag position-absolute top-0 start-0 m-3 z-1">
+                      <i class="bi bi-check-circle-fill me-1"></i> In Stock
+                    </span>
+                  {% endif %}
+
+                  {% if car.image %}
+                    <img src="{{ car.image.url }}" alt="{{ car.display_title }}" loading="lazy">
+                  {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100 bg-secondary text-white">
+                      <i class="bi bi-car-front fs-1"></i>
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="car-card-body">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="car-card-make">{{ car.make.name }}</span>
+                    <span class="badge bg-light text-muted border small">{{ car.year }}</span>
+                  </div>
+                  <h3 class="car-card-title">{{ car.model }}</h3>
+                  <div class="car-card-price">Rs.{{ car.price|floatformat:2 }}</div>
+                  <div class="car-card-finance-note">
+                    <i class="bi bi-calculator me-1"></i> Finance from <strong>Rs.{{ car.monthly_finance_estimate }}/mo</strong>
+                  </div>
+
+                  <div class="car-specs-grid">
+                    <div class="car-spec-item">
+                      <span>Mileage</span>
+                      <span>{{ car.mileage|floatformat:0 }} mi</span>
+                    </div>
+                    <div class="car-spec-item">
+                      <span>Gearbox</span>
+                      <span>{{ car.transmission|slice:":5" }}</span>
+                    </div>
+                    <div class="car-spec-item">
+                      <span>Fuel</span>
+                      <span>{{ car.fuel_type }}</span>
+                    </div>
+                  </div>
+
+                  <div class="car-card-actions">
+                    <a href="{{ car.get_absolute_url }}" class="btn btn-forest btn-sm flex-grow-1">
+                      Details & Specs
+                    </a>
+                    {% if not car.is_sold %}
+                      <a href="{% url 'dealership:test_drive' %}?car_id={{ car.pk }}" class="btn btn-gold btn-sm" title="Schedule Test Drive">
+                        <i class="bi bi-calendar2-check"></i>
+                      </a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination Bar -->
+        {% if page_obj.has_other_pages %}
+          <nav aria-label="Inventory navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+              {% if page_obj.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">
+                    <i class="bi bi-chevron-left me-1"></i> Previous
+                  </a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left me-1"></i> Previous</span></li>
+              {% endif %}
+
+              {% for p in page_obj.paginator.page_range %}
+                {% if page_obj.number == p %}
+                  <li class="page-item active"><span class="page-link bg-dark border-dark text-warning">{{ p }}</span></li>
+                {% elif p > page_obj.number|add:'-3' and p < page_obj.number|add:'3' %}
+                  <li class="page-item">
+                    <a class="page-link" href="?page={{ p }}{% if query_string %}&{{ query_string }}{% endif %}">{{ p }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+
+              {% if page_obj.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">
+                    Next <i class="bi bi-chevron-right ms-1"></i>
+                  </a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">Next <i class="bi bi-chevron-right ms-1"></i></span></li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+
+      {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5 bg-white rounded-3 border">
+          <div class="display-4 text-muted mb-3"><i class="bi bi-funnel"></i></div>
+          <h3 class="font-serif">No Matching Vehicles Found</h3>
+          <p class="text-muted mx-auto" style="max-width: 480px;">
+            We could not find any motorcars matching your specific filter combination. Try clearing some filters or searching for another make or price range.
+          </p>
+          <a href="{% url 'dealership:car_list' %}" class="btn btn-gold">
+            <i class="bi bi-arrow-repeat me-1"></i> Reset All Filters
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

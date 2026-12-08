@@ -1,0 +1,202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Gihan Motors | Prestige & Luxury Motorcars{% endblock %}</title>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom Veridian Dealership Styling -->
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Announcement / Contact Bar -->
+  <div class="top-bar d-none d-md-block">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-4">
+        <span><i class="bi bi-geo-alt-fill text-warning me-1"></i> No: 215 E, Kandalanda, Homagama</span>
+        <span><i class="bi bi-clock-fill text-warning me-1"></i> Mon - Sat: 08:30 - 18:30 | Sun: By Appointment</span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <a href="tel:0781356017"><i class="bi bi-telephone-fill me-1"></i> 078 135 6017</a>
+        <span class="text-secondary">|</span>
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'dealership:staff_dashboard' %}" class="badge bg-warning text-dark text-decoration-none">
+            <i class="bi bi-shield-lock-fill me-1"></i> Staff Portal ({{ user.username }})
+          </a>
+          <a href="{% url 'dealership:logout' %}" class="text-light"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        {% else %}
+          <a href="{% url 'dealership:login' %}" class="text-light">
+            <i class="bi bi-lock me-1"></i> Staff Login
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-veridian sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'dealership:home' %}">
+        <div class="brand-emblem">G</div>
+        <div>
+          <span>GIHAN</span>
+          <small class="d-block" style="font-size: 0.6rem; letter-spacing: 0.28em; color: var(--vm-gold-light);">MOTORS</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2 text-warning"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarMain">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'dealership:home' %}">
+              Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'car_list' %}active{% endif %}" href="{% url 'dealership:car_list' %}">
+              Inventory Showroom
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'test_drive' %}active{% endif %}" href="{% url 'dealership:test_drive' %}">
+              Book Test Drive
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'enquiry' %}active{% endif %}" href="{% url 'dealership:enquiry' %}">
+              Enquiries & Contact
+            </a>
+          </li>
+          {% if user.is_authenticated and user.is_staff %}
+          <li class="nav-item">
+            <a class="nav-link text-warning {% if 'staff' in request.path %}active{% endif %}" href="{% url 'dealership:staff_dashboard' %}">
+              <i class="bi bi-speedometer2 me-1"></i> Staff Panel
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <a href="{% url 'dealership:test_drive' %}" class="btn btn-gold btn-sm">
+            <i class="bi bi-calendar2-check-fill me-1"></i> Book Test Drive
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages Banner -->
+  {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+          {% if message.tags == 'success' %}
+            <i class="bi bi-check-circle-fill me-2 fs-5 text-success"></i>
+          {% elif message.tags == 'error' or message.tags == 'danger' %}
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5 text-danger"></i>
+          {% else %}
+            <i class="bi bi-info-circle-fill me-2 fs-5 text-primary"></i>
+          {% endif %}
+          <strong>{{ message }}</strong>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content Body -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Luxury Dealership Footer -->
+  <footer class="footer-veridian">
+    <div class="container">
+      <div class="row g-4">
+        <!-- Brand Summary -->
+        <div class="col-lg-4 col-md-6">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="brand-emblem" style="width: 36px; height: 36px; font-size: 1rem;">G</div>
+            <span class="fs-4 text-white font-serif tracking-wider">GIHAN MOTORS</span>
+          </div>
+          <p class="text-muted pe-lg-3" style="font-size: 0.9rem; line-height: 1.7;">
+            Sri Lanka's premier independent purveyor of rare, handcrafted, and performance motorcars. Every vehicle undergoes our rigorous 150-point provenance and mechanical certification.
+          </p>
+          <div class="d-flex gap-3 mt-3">
+            <a href="#" class="btn btn-sm btn-outline-gold rounded-circle p-2" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="btn btn-sm btn-outline-gold rounded-circle p-2" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="btn btn-sm btn-outline-gold rounded-circle p-2" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-whatsapp"></i></a>
+          </div>
+        </div>
+
+        <!-- Quick Navigation -->
+        <div class="col-lg-2 col-md-6 col-6">
+          <h5>Showroom</h5>
+          <ul class="list-unstyled d-flex flex-direction-column flex-column gap-2">
+            <li><a href="{% url 'dealership:car_list' %}"><i class="bi bi-chevron-right me-1 text-warning"></i> All Vehicles</a></li>
+            <li><a href="{% url 'dealership:car_list' %}?sort=price_asc"><i class="bi bi-chevron-right me-1 text-warning"></i> Value Selection</a></li>
+            <li><a href="{% url 'dealership:car_list' %}?fuel_type=Electric"><i class="bi bi-chevron-right me-1 text-warning"></i> Electric & Hybrid</a></li>
+            <li><a href="{% url 'dealership:car_list' %}?body_type=SUV"><i class="bi bi-chevron-right me-1 text-warning"></i> Luxury SUVs</a></li>
+            <li><a href="{% url 'dealership:car_list' %}?availability=sold"><i class="bi bi-chevron-right me-1 text-warning"></i> Sold Archive</a></li>
+          </ul>
+        </div>
+
+        <!-- Client Services -->
+        <div class="col-lg-3 col-md-6 col-6">
+          <h5>Client Concierge</h5>
+          <ul class="list-unstyled d-flex flex-column gap-2">
+            <li><a href="{% url 'dealership:test_drive' %}"><i class="bi bi-calendar2-check me-1 text-warning"></i> Book a Test Drive</a></li>
+            <li><a href="{% url 'dealership:enquiry' %}"><i class="bi bi-chat-left-dots me-1 text-warning"></i> General Enquiries</a></li>
+            <li><a href="{% url 'dealership:enquiry' %}"><i class="bi bi-cash-coin me-1 text-warning"></i> Financing & Part Exchange</a></li>
+            <li><a href="{% url 'dealership:staff_dashboard' %}"><i class="bi bi-lock me-1 text-warning"></i> Staff Administration</a></li>
+            <li><a href="/admin/" target="_blank"><i class="bi bi-shield me-1 text-warning"></i> Django Admin</a></li>
+          </ul>
+        </div>
+
+        <!-- Showroom Address & Hours -->
+        <div class="col-lg-3 col-md-6">
+          <h5>Homagama Showroom</h5>
+          <p class="mb-2"><i class="bi bi-geo-alt text-warning me-2"></i> No: 215 E, Kandalanda, Homagama</p>
+          <p class="mb-2"><i class="bi bi-telephone text-warning me-2"></i> 078 135 6017</p>
+          <p class="mb-2"><i class="bi bi-envelope text-warning me-2"></i> info@gihanmotors.lk</p>
+          <p class="mb-0 text-muted"><i class="bi bi-clock text-warning me-2"></i> Mon - Sat: 8:30 AM - 6:30 PM</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+        <p class="mb-0">
+          &copy; 2026 Gihan Motors (Pvt) Ltd. All rights reserved.
+        </p>
+        <p class="mb-0 text-muted small">
+          <i class="bi bi-shield-check text-warning me-1"></i> Certified Luxury Automotive Dealership
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5.3 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <!-- Veridian Custom Script -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
+

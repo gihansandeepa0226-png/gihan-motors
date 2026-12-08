@@ -1,0 +1,197 @@
+{% extends 'dealership/base.html' %}
+{% load static %}
+
+{% block title %}{{ action_title }} | Gihan Motors Staff{% endblock %}
+
+{% block content %}
+<div class="py-4 bg-white border-bottom">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'dealership:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'dealership:staff_dashboard' %}">Staff Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ action_title }}</li>
+      </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-center">
+      <h1 class="font-serif display-6 mb-0" style="color: var(--vm-forest-primary);">{{ action_title }}</h1>
+      <a href="{% url 'dealership:staff_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="bg-white p-4 p-md-5 rounded-3 border shadow-sm">
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small mb-4">
+              {{ form.non_field_errors.0 }}
+            </div>
+          {% endif %}
+
+          <!-- Section 1: Core Details -->
+          <h4 class="font-serif fs-5 mb-3 pb-2 border-bottom" style="color: var(--vm-forest-primary);">
+            <i class="bi bi-car-front text-warning me-2"></i>1. Manufacturer & Model Information
+          </h4>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Make / Marque <span class="text-danger">*</span></label>
+              {{ form.make }}
+              {% if form.make.errors %}<div class="text-danger small mt-1">{{ form.make.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Model & Trim <span class="text-danger">*</span></label>
+              {{ form.model }}
+              {% if form.model.errors %}<div class="text-danger small mt-1">{{ form.model.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Model Year <span class="text-danger">*</span></label>
+              {{ form.year }}
+              {% if form.year.errors %}<div class="text-danger small mt-1">{{ form.year.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Selling Price (RS.) <span class="text-danger">*</span></label>
+              {{ form.price }}
+              {% if form.price.errors %}<div class="text-danger small mt-1">{{ form.price.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Mileage (Miles) <span class="text-danger">*</span></label>
+              {{ form.mileage }}
+              {% if form.mileage.errors %}<div class="text-danger small mt-1">{{ form.mileage.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <!-- Section 2: Technical Specifications -->
+          <h4 class="font-serif fs-5 mb-3 pb-2 border-bottom" style="color: var(--vm-forest-primary);">
+            <i class="bi bi-cpu text-warning me-2"></i>2. Technical Specifications
+          </h4>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Body Style</label>
+              {{ form.body_type }}
+              {% if form.body_type.errors %}<div class="text-danger small mt-1">{{ form.body_type.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Transmission</label>
+              {{ form.transmission }}
+              {% if form.transmission.errors %}<div class="text-danger small mt-1">{{ form.transmission.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Fuel / Powertrain</label>
+              {{ form.fuel_type }}
+              {% if form.fuel_type.errors %}<div class="text-danger small mt-1">{{ form.fuel_type.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Engine Details</label>
+              {{ form.engine }}
+              {% if form.engine.errors %}<div class="text-danger small mt-1">{{ form.engine.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Horsepower (BHP)</label>
+              {{ form.power_bhp }}
+              {% if form.power_bhp.errors %}<div class="text-danger small mt-1">{{ form.power_bhp.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <!-- Section 3: Styling & Identification -->
+          <h4 class="font-serif fs-5 mb-3 pb-2 border-bottom" style="color: var(--vm-forest-primary);">
+            <i class="bi bi-palette text-warning me-2"></i>3. Styling, Interior & VIN
+          </h4>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Exterior Colour</label>
+              {{ form.exterior_color }}
+              {% if form.exterior_color.errors %}<div class="text-danger small mt-1">{{ form.exterior_color.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">Interior Upholstery</label>
+              {{ form.interior_color }}
+              {% if form.interior_color.errors %}<div class="text-danger small mt-1">{{ form.interior_color.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Doors</label>
+              {{ form.doors }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">Seats</label>
+              {{ form.seats }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold small text-uppercase">VIN / Stock No</label>
+              {{ form.vin }}
+            </div>
+          </div>
+
+          <!-- Section 4: Imagery & Overview -->
+          <h4 class="font-serif fs-5 mb-3 pb-2 border-bottom" style="color: var(--vm-forest-primary);">
+            <i class="bi bi-camera text-warning me-2"></i>4. Photography & Descriptions
+          </h4>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Primary Vehicle Photograph <span class="text-danger">*</span></label>
+            {{ form.image }}
+            {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>{% endif %}
+            {% if car and car.image %}
+              <div class="mt-2">
+                <small class="text-muted d-block mb-1">Current photograph:</small>
+                <img src="{{ car.image.url }}" alt="{{ car.display_title }}" style="max-height: 120px; border-radius: 6px; border: 1px solid #ddd;">
+              </div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Vehicle Overview Description <span class="text-danger">*</span></label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">Key Features / Options</label>
+            {{ form.key_features }}
+            <small class="form-text text-muted">Separate multiple features by comma or new lines.</small>
+          </div>
+
+          <!-- Section 5: Status Badges -->
+          <h4 class="font-serif fs-5 mb-3 pb-2 border-bottom" style="color: var(--vm-forest-primary);">
+            <i class="bi bi-toggles text-warning me-2"></i>5. Inventory Flags
+          </h4>
+          <div class="p-3 bg-light rounded-3 border mb-4">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="form-check">
+                  {{ form.is_sold }}
+                  <label class="form-check-label fw-bold text-danger" for="{{ form.is_sold.id_for_label }}">
+                    <i class="bi bi-tag-fill me-1"></i> Mark as Sold
+                  </label>
+                  <small class="d-block text-muted">Vehicles marked as sold cannot be booked for test drives.</small>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-check">
+                  {{ form.is_featured }}
+                  <label class="form-check-label fw-bold text-warning" for="{{ form.is_featured.id_for_label }}">
+                    <i class="bi bi-star-fill me-1"></i> Featured Showcase
+                  </label>
+                  <small class="d-block text-muted">Highlight this car on the home page showcase.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex justify-content-end gap-3">
+            <a href="{% url 'dealership:staff_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-gold px-4 py-2">
+              <i class="bi bi-check2-circle me-1"></i> Save Vehicle Record
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,355 @@
+{% extends 'dealership/base.html' %}
+{% load static %}
+
+{% block title %}Gihan Motors | Luxury & Performance Motorcars{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-wrapper">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <span class="hero-subtitle"><i class="bi bi-shield-check me-1"></i> Gihan Motors &middot; Homagama</span>
+        <h1 class="hero-title">CURATED AUTOMOTIVE <span style="color: var(--vm-gold-light); font-style: italic;">EXCELLENCE</span></h1>
+        <p class="hero-description">
+          Welcome to Gihan Motors. Explore an extraordinary collection of handcrafted British GTs, German precision engineering, and elite performance supercars, thoroughly certified for the discerning driver.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{% url 'dealership:car_list' %}" class="btn btn-gold btn-lg">
+            <i class="bi bi-grid-3x3-gap-fill me-2"></i> Browse Current Stock
+          </a>
+          <a href="{% url 'dealership:test_drive' %}" class="btn btn-outline-gold btn-lg">
+            <i class="bi bi-calendar2-week me-2"></i> Schedule Test Drive
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4 d-none d-lg-block text-end">
+        <div class="d-inline-flex flex-column gap-3 text-start p-4 rounded-3" style="background: rgba(7, 28, 20, 0.7); backdrop-filter: blur(8px); border: 1px solid rgba(197, 155, 63, 0.3);">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2 text-warning fs-3" style="background: rgba(197, 155, 63, 0.15); width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-patch-check"></i></div>
+            <div>
+              <div class="fw-bold fs-5 text-white">150-Point Checked</div>
+              <small class="text-white-50">Multipoint mechanical inspection</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2 text-warning fs-3" style="background: rgba(197, 155, 63, 0.15); width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-award"></i></div>
+            <div>
+              <div class="fw-bold fs-5 text-white">12-Month Warranty</div>
+              <small class="text-white-50">Comprehensive nationwide coverage</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2 text-warning fs-3" style="background: rgba(197, 155, 63, 0.15); width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;"><i class="bi bi-truck"></i></div>
+            <div>
+              <div class="fw-bold fs-5 text-white">White-Glove Delivery</div>
+              <small class="text-white-50">Enclosed trailer transport across the UK</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Search Widget Overlay -->
+<section class="container">
+  <div class="hero-search-box">
+    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-search text-warning fs-5"></i>
+        <span class="fw-bold text-uppercase" style="letter-spacing: 0.08em; font-size: 0.9rem; color: var(--vm-forest-primary);">Search Vehicle Inventory</span>
+      </div>
+      <span class="badge bg-success-subtle text-success border border-success-subtle">
+        <i class="bi bi-check2-circle me-1"></i> {{ total_in_stock }} Vehicles Available Now
+      </span>
+    </div>
+
+    <form action="{% url 'dealership:car_list' %}" method="GET" class="row g-3 align-items-end">
+      <!-- Select Make -->
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold text-muted">Manufacturer / Make</label>
+        <select name="make" class="form-select">
+          <option value="">All Makes</option>
+          {% for make in makes %}
+            <option value="{{ make.slug }}">{{ make.name }} ({{ make.car_count }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Max Price -->
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold text-muted">Max Budget (Rs.)</label>
+        <select name="max_price" class="form-select">
+          <option value="">Any Price</option>
+          <option value="35000">Up to Rs. 15,000,000</option>
+          <option value="50000">Up to Rs. 50,000,000</option>
+          <option value="75000">Up to Rs. 75,000,000</option>
+          <option value="100000">Up to Rs. 100,000,000</option>
+          <option value="150000">Up to Rs. 150,000,000</option>
+          <option value="250000">Up to Rs. 250,000,000+</option>
+        </select>
+      </div>
+
+      <!-- Body Type -->
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold text-muted">Body Style</label>
+        <select name="body_type" class="form-select">
+          <option value="">All Body Styles</option>
+          {% for b_val, b_label in body_types %}
+            <option value="{{ b_val }}">{{ b_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Submit Search -->
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-gold w-100 py-2">
+          <i class="bi bi-funnel-fill me-1"></i> Find Matching Cars
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Browse by Manufacturer Strip -->
+<section class="py-5 mt-4">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="text-uppercase fw-bold text-muted" style="letter-spacing: 0.15em; font-size: 0.8rem;">Prestigious Marques</span>
+      <h2 class="display-6 font-serif mt-1" style="color: var(--vm-forest-primary);">Browse By Manufacturer</h2>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{% url 'dealership:car_list' %}" class="btn btn-outline-forest rounded-pill px-4 py-2">
+        All Marques ({{ total_in_stock }})
+      </a>
+      {% for make in makes %}
+        <a href="{% url 'dealership:car_list' %}?make={{ make.slug }}" class="btn btn-outline-forest rounded-pill px-4 py-2 d-flex align-items-center gap-2">
+          <span>{{ make.name }}</span>
+          <span class="badge bg-secondary-subtle text-dark rounded-pill">{{ make.car_count }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Vehicles Showcase -->
+{% if featured_cars %}
+<section class="py-5" style="background-color: #f1f2ed; border-top: 1px solid #e2e4dd; border-bottom: 1px solid #e2e4dd;">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="text-uppercase fw-bold text-warning" style="letter-spacing: 0.15em; font-size: 0.8rem;">Handpicked Selection</span>
+        <h2 class="display-6 font-serif mb-0" style="color: var(--vm-forest-primary);">Featured Showroom Collection</h2>
+      </div>
+      <a href="{% url 'dealership:car_list' %}" class="btn btn-outline-forest d-none d-md-inline-block">
+        View Entire Inventory <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for car in featured_cars %}
+        <div class="col-lg-3 col-md-6">
+          <div class="car-card">
+            <div class="car-card-img-wrap">
+              {% if car.is_sold %}
+                <span class="badge-sold-ribbon">SOLD</span>
+              {% else %}
+                <span class="badge-featured-tag"><i class="bi bi-star-fill me-1"></i> Featured</span>
+              {% endif %}
+              {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.display_title }}">
+              {% else %}
+                <div class="d-flex align-items-center justify-content-center h-100 bg-secondary text-white">
+                  <i class="bi bi-car-front fs-1"></i>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="car-card-body">
+              <span class="car-card-make">{{ car.make.name }}</span>
+              <h3 class="car-card-title">{{ car.year }} {{ car.model }}</h3>
+              <div class="car-card-price">Rs. {{ car.price|floatformat:2 }}</div>
+              <div class="car-card-finance-note">
+                <i class="bi bi-calculator me-1"></i> Est. <strong>Rs. {{ car.monthly_finance_estimate }}/mo</strong>
+              </div>
+
+              <div class="car-specs-grid">
+                <div class="car-spec-item">
+                  <span>Mileage</span>
+                  <span>{{ car.mileage|floatformat:0 }} mi</span>
+                </div>
+                <div class="car-spec-item">
+                  <span>Gearbox</span>
+                  <span>{{ car.transmission|slice:":4" }}</span>
+                </div>
+                <div class="car-spec-item">
+                  <span>Fuel</span>
+                  <span>{{ car.fuel_type }}</span>
+                </div>
+              </div>
+
+              <div class="car-card-actions">
+                <a href="{{ car.get_absolute_url }}" class="btn btn-forest btn-sm flex-grow-1">
+                  View Details
+                </a>
+                {% if not car.is_sold %}
+                  <a href="{% url 'dealership:test_drive' %}?car_id={{ car.pk }}" class="btn btn-outline-gold btn-sm" title="Book Test Drive">
+                    <i class="bi bi-calendar2-check"></i>
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Latest Stock Arrivals -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="text-uppercase fw-bold text-muted" style="letter-spacing: 0.15em; font-size: 0.8rem;">Fresh In Showroom</span>
+        <h2 class="display-6 font-serif mb-0" style="color: var(--vm-forest-primary);">Latest Arrivals</h2>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'dealership:car_list' %}?sort=price_asc" class="btn btn-sm btn-outline-secondary">Price: Low to High</a>
+        <a href="{% url 'dealership:car_list' %}" class="btn btn-sm btn-forest">View All Stock ({{ total_in_stock }})</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for car in latest_cars %}
+        <div class="col-lg-4 col-md-6">
+          <div class="car-card">
+            <div class="car-card-img-wrap">
+              {% if car.is_sold %}
+                <span class="badge-sold-ribbon">SOLD</span>
+              {% else %}
+                <span class="badge-available-tag position-absolute top-0 start-0 m-3 z-1">
+                  <i class="bi bi-check-circle-fill me-1"></i> In Stock
+                </span>
+              {% endif %}
+              {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.display_title }}">
+              {% else %}
+                <div class="d-flex align-items-center justify-content-center h-100 bg-secondary text-white">
+                  <i class="bi bi-car-front fs-1"></i>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="car-card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="car-card-make">{{ car.make.name }} &middot; {{ car.body_type }}</span>
+                {% if car.power_bhp %}
+                  <span class="badge bg-light text-dark border">{{ car.power_bhp }} BHP</span>
+                {% endif %}
+              </div>
+              <h3 class="car-card-title">{{ car.year }} {{ car.model }}</h3>
+              <div class="car-card-price">Rs. {{ car.price|floatformat:2 }}</div>
+              <div class="car-card-finance-note">
+                <i class="bi bi-calculator me-1"></i> Indicative finance from <strong>Rs. {{ car.monthly_finance_estimate }}/mo</strong>
+              </div>
+
+              <div class="car-specs-grid">
+                <div class="car-spec-item">
+                  <span>Mileage</span>
+                  <span>{{ car.mileage|floatformat:0 }} mi</span>
+                </div>
+                <div class="car-spec-item">
+                  <span>Transmission</span>
+                  <span>{{ car.transmission }}</span>
+                </div>
+                <div class="car-spec-item">
+                  <span>Fuel</span>
+                  <span>{{ car.fuel_type }}</span>
+                </div>
+              </div>
+
+              <div class="car-card-actions">
+                <a href="{{ car.get_absolute_url }}" class="btn btn-forest btn-sm flex-grow-1">
+                  Review Vehicle Specs
+                </a>
+                {% if not car.is_sold %}
+                  <a href="{% url 'dealership:test_drive' %}?car_id={{ car.pk }}" class="btn btn-gold btn-sm" title="Book Test Drive">
+                    <i class="bi bi-calendar2-check me-1"></i> Book Drive
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- The Gihan Motors Standard - Why Buy From Us -->
+<section class="py-5" style="background-color: var(--vm-forest-dark); color: #ffffff; border-top: 2px solid var(--vm-gold-primary);">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="text-uppercase fw-bold" style="color: var(--vm-gold-light); letter-spacing: 0.2em; font-size: 0.85rem;">The Gihan Standard</span>
+      <h2 class="display-6 font-serif text-white mt-1">Uncompromising Excellence in Every Detail</h2>
+      <p class="text-muted mx-auto" style="max-width: 650px;">
+        Acquiring a prestige vehicle from Gihan Motors is a seamless luxury experience tailored around integrity, transparency, and personal concierge attention.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="p-4 rounded-3 h-100" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(197, 155, 63, 0.2);">
+          <div class="fs-1 text-warning mb-3"><i class="bi bi-shield-check"></i></div>
+          <h4 class="font-serif text-white fs-5">150-Point Provenance</h4>
+          <p class="text-white-50 small mb-0">Every vehicle undergoes structural verification, diagnostic road testing, and factory diagnostic scans.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4 rounded-3 h-100" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(197, 155, 63, 0.2);">
+          <div class="fs-1 text-warning mb-3"><i class="bi bi-speedometer"></i></div>
+          <h4 class="font-serif text-white fs-5">Bespoke Road Trials</h4>
+          <p class="text-white-50 small mb-0">Experience any vehicle in our collection along scenic routes or expressway trials at your leisure.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4 rounded-3 h-100" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(197, 155, 63, 0.2);">
+          <div class="fs-1 text-warning mb-3"><i class="bi bi-credit-card-2-front"></i></div>
+          <h4 class="font-serif text-white fs-5">Tailored Financing</h4>
+          <p class="text-white-50 small mb-0">Competitive leasing, Hire Purchase, and structured repayment plans arranged with leading finance partners.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-4 rounded-3 h-100" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(197, 155, 63, 0.2);">
+          <div class="fs-1 text-warning mb-3"><i class="bi bi-geo-alt"></i></div>
+          <h4 class="font-serif text-white fs-5">Islandwide Handover</h4>
+          <p class="text-white-50 small mb-0">Private enclosed transport delivery direct to your residence or corporate address anywhere in Sri Lanka.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--vm-forest-medium), var(--vm-forest-primary)); color: #fff;">
+  <div class="container text-center py-4">
+    <h2 class="display-6 font-serif mb-3">Seeking a Specific Luxury Vehicle?</h2>
+    <p class="lead text-white-50 mx-auto mb-4" style="max-width: 650px;">
+      Our acquisition specialists source rare specification and off-market models. Speak with our Homagama showroom team today.
+    </p>
+    <div class="d-flex justify-content-center gap-3">
+      <a href="{% url 'dealership:enquiry' %}" class="btn btn-gold btn-lg">
+        <i class="bi bi-envelope-paper-fill me-2"></i> Submit Inquiry
+      </a>
+      <a href="tel:0781356017" class="btn btn-outline-light btn-lg">
+        <i class="bi bi-telephone-fill me-2"></i> 078 135 6017
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,348 @@
+{% extends 'dealership/base.html' %}
+{% load static %}
+
+{% block title %}Dealership Operations & Staff Portal | Gihan Motors{% endblock %}
+
+{% block content %}
+<!-- Staff Dashboard Header -->
+<div class="py-4 bg-white border-bottom">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-warning text-dark"><i class="bi bi-shield-lock-fill me-1"></i> Staff Administration</span>
+          <span class="text-muted small">Logged in as: <strong>{{ user.username }}</strong> ({{ user.email|default:"Administrator" }})</span>
+        </div>
+        <h1 class="font-serif display-6 mb-0" style="color: var(--vm-forest-primary);">Showroom Management Portal</h1>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'dealership:car_create' %}" class="btn btn-gold">
+          <i class="bi bi-plus-circle-fill me-1"></i> Add New Vehicle
+        </a>
+        <a href="/admin/" target="_blank" class="btn btn-outline-forest">
+          <i class="bi bi-gear-fill me-1"></i> Advanced Django Admin
+        </a>
+        <a href="{% url 'dealership:logout' %}" class="btn btn-outline-danger">
+          <i class="bi bi-box-arrow-right me-1"></i> Log Out
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- Key Metrics Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="staff-metric-card">
+        <div>
+          <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.75rem;">Total Fleet</small>
+          <div class="staff-metric-value">{{ total_cars }}</div>
+        </div>
+        <div class="fs-1 text-primary"><i class="bi bi-car-front-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="staff-metric-card">
+        <div>
+          <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.75rem;">In Stock (Available)</small>
+          <div class="staff-metric-value text-success">{{ available_cars }}</div>
+        </div>
+        <div class="fs-1 text-success"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="staff-metric-card">
+        <div>
+          <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.75rem;">Marked Sold</small>
+          <div class="staff-metric-value text-danger">{{ sold_cars }}</div>
+        </div>
+        <div class="fs-1 text-danger"><i class="bi bi-tag-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="staff-metric-card">
+        <div>
+          <small class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.75rem;">Pending Road Trials</small>
+          <div class="staff-metric-value text-warning">{{ pending_bookings }}</div>
+        </div>
+        <div class="fs-1 text-warning"><i class="bi bi-calendar-event-fill"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <ul class="nav nav-pills mb-4 gap-2 bg-white p-2 rounded-3 border" id="staffTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-bold" id="inventory-tab" data-bs-toggle="pill" data-bs-target="#tab-inventory" type="button" role="tab">
+        <i class="bi bi-car-front me-2"></i>Vehicles in Stock ({{ total_cars }})
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="testdrives-tab" data-bs-toggle="pill" data-bs-target="#tab-testdrives" type="button" role="tab">
+        <i class="bi bi-calendar2-check me-2"></i>Test Drive Appointments
+        {% if pending_bookings > 0 %}
+          <span class="badge bg-warning text-dark ms-1">{{ pending_bookings }}</span>
+        {% endif %}
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold" id="enquiries-tab" data-bs-toggle="pill" data-bs-target="#tab-enquiries" type="button" role="tab">
+        <i class="bi bi-envelope-paper me-2"></i>Customer Enquiries
+        {% if new_enquiries > 0 %}
+          <span class="badge bg-danger ms-1">{{ new_enquiries }}</span>
+        {% endif %}
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab Contents -->
+  <div class="tab-content" id="staffTabsContent">
+    <!-- TAB 1: VEHICLE INVENTORY -->
+    <div class="tab-pane fade show active" id="tab-inventory" role="tabpanel">
+      <div class="staff-table">
+        <div class="p-3 bg-white border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+          <h4 class="font-serif fs-5 mb-0" style="color: var(--vm-forest-primary);"><i class="bi bi-grid-3x3-gap-fill text-warning me-2"></i>Showroom Vehicle Stock Inventory</h4>
+          <a href="{% url 'dealership:car_create' %}" class="btn btn-sm btn-gold">
+            <i class="bi bi-plus-lg me-1"></i> Add New Car to Stock
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 80px;">Photo</th>
+                <th>Vehicle / Model</th>
+                <th>Price (Rs.)</th>
+                <th>Mileage</th>
+                <th>Powertrain</th>
+                <th>Status</th>
+                <th>Showcase</th>
+                <th class="text-end" style="min-width: 260px;">Inventory Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for car in cars %}
+                <tr>
+                  <td>
+                    {% if car.image %}
+                      <img src="{{ car.image.url }}" alt="{{ car.display_title }}" style="width: 70px; height: 46px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
+                    {% else %}
+                      <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="width: 70px; height: 46px;">
+                        <i class="bi bi-car-front"></i>
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="fw-bold text-dark">{{ car.year }} {{ car.make.name }} {{ car.model }}</div>
+                    <small class="text-muted">{{ car.get_body_type_display }} &middot; VIN: {{ car.vin|default:"-" }}</small>
+                  </td>
+                  <td class="fw-bold text-dark">
+                    RS.{{ car.price|floatformat:2 }}
+                  </td>
+                  <td>{{ car.mileage|floatformat:0 }} mi</td>
+                  <td>
+                    <span class="badge bg-light text-dark border">{{ car.fuel_type }}</span>
+                    <small class="d-block text-muted">{{ car.transmission|slice:":4" }}</small>
+                  </td>
+                  <td>
+                    {% if car.is_sold %}
+                      <span class="badge bg-danger">SOLD</span>
+                    {% else %}
+                      <span class="badge bg-success">AVAILABLE</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if car.is_featured %}
+                      <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> Featured</span>
+                    {% else %}
+                      <span class="text-muted small">Standard</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <!-- 1-Click Toggle Sold / Available -->
+                      <a href="{% url 'dealership:car_toggle_sold' car.pk %}"
+                         class="btn btn-sm {% if car.is_sold %}btn-outline-success{% else %}btn-outline-danger{% endif %}"
+                         title="Toggle Sold Status">
+                        {% if car.is_sold %}
+                          <i class="bi bi-arrow-repeat me-1"></i> Mark Available
+                        {% else %}
+                          <i class="bi bi-tag-fill me-1"></i> Mark Sold
+                        {% endif %}
+                      </a>
+
+                      <!-- Edit Button -->
+                      <a href="{% url 'dealership:car_edit' car.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit Vehicle">
+                        <i class="bi bi-pencil-square"></i>
+                      </a>
+
+                      <!-- View Public Page -->
+                      <a href="{{ car.get_absolute_url }}" target="_blank" class="btn btn-sm btn-outline-primary" title="View Public Listing">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                      </a>
+
+                      <!-- Remove / Delete from Stock -->
+                      <a href="{% url 'dealership:car_delete' car.pk %}" class="btn btn-sm btn-danger" title="Remove from Stock">
+                        <i class="bi bi-trash-fill"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="8" class="text-center py-5 text-muted">
+                    No vehicles currently in database. Click "Add New Vehicle" above to add cars to stock.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TEST DRIVE APPOINTMENTS -->
+    <div class="tab-pane fade" id="tab-testdrives" role="tabpanel">
+      <div class="staff-table">
+        <div class="p-3 bg-white border-bottom">
+          <h4 class="font-serif fs-5 mb-0" style="color: var(--vm-forest-primary);"><i class="bi bi-calendar2-check-fill text-warning me-2"></i>Customer Road Trial Bookings</h4>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Customer</th>
+                <th>Vehicle Requested</th>
+                <th>Date & Time</th>
+                <th>Licence Verified</th>
+                <th>Status</th>
+                <th class="text-end">Update Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for td in test_drives %}
+                <tr>
+                  <td><code class="fw-bold text-dark">{{ td.reference_number }}</code></td>
+                  <td>
+                    <strong>{{ td.full_name }}</strong>
+                    <div class="small text-muted">{{ td.email }} &middot; {{ td.phone }}</div>
+                  </td>
+                  <td>
+                    <strong>{{ td.car.year }} {{ td.car.make.name }} {{ td.car.model }}</strong>
+                  </td>
+                  <td>
+                    <div><strong>{{ td.booking_date }}</strong></div>
+                    <small class="text-muted">{{ td.time_slot }}</small>
+                  </td>
+                  <td>
+                    {% if td.has_valid_license %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-lg me-1"></i>Confirmed</span>
+                    {% else %}
+                      <span class="badge bg-danger">No</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if td.status == 'Pending' %}
+                      <span class="badge bg-warning text-dark">Pending</span>
+                    {% elif td.status == 'Confirmed' %}
+                      <span class="badge bg-primary">Confirmed</span>
+                    {% elif td.status == 'Completed' %}
+                      <span class="badge bg-success">Completed</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Cancelled</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <a href="{% url 'dealership:booking_update_status' td.pk 'Confirmed' %}" class="btn btn-outline-primary" title="Confirm Booking">Confirm</a>
+                      <a href="{% url 'dealership:booking_update_status' td.pk 'Completed' %}" class="btn btn-outline-success" title="Mark Completed">Completed</a>
+                      <a href="{% url 'dealership:booking_update_status' td.pk 'Cancelled' %}" class="btn btn-outline-danger" title="Cancel Booking">Cancel</a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted">No test drive appointments booked yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CUSTOMER ENQUIRIES -->
+    <div class="tab-pane fade" id="tab-enquiries" role="tabpanel">
+      <div class="staff-table">
+        <div class="p-3 bg-white border-bottom">
+          <h4 class="font-serif fs-5 mb-0" style="color: var(--vm-forest-primary);"><i class="bi bi-inbox-fill text-warning me-2"></i>Customer Enquiries Inbox</h4>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Subject & Message</th>
+                <th>Vehicle Link</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for enq in enquiries %}
+                <tr>
+                  <td>#{{ enq.id }}</td>
+                  <td>
+                    <strong>{{ enq.name }}</strong>
+                    <div class="small text-muted">{{ enq.email }}<br>{{ enq.phone }}</div>
+                  </td>
+                  <td><span class="badge bg-light text-dark border">{{ enq.get_enquiry_type_display }}</span></td>
+                  <td>
+                    <strong>{{ enq.subject }}</strong>
+                    <p class="small text-muted mb-0 mt-1" style="max-width: 320px;">{{ enq.message|truncatewords:20 }}</p>
+                  </td>
+                  <td>
+                    {% if enq.car %}
+                      <a href="{{ enq.car.get_absolute_url }}" target="_blank" class="small fw-bold">{{ enq.car.display_title }}</a>
+                    {% else %}
+                      <span class="text-muted small">General</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if enq.status == 'New' %}
+                      <span class="badge bg-danger">New</span>
+                    {% elif enq.status == 'In Progress' %}
+                      <span class="badge bg-warning text-dark">In Progress</span>
+                    {% elif enq.status == 'Responded' %}
+                      <span class="badge bg-primary">Responded</span>
+                    {% else %}
+                      <span class="badge bg-success">Closed</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <a href="{% url 'dealership:enquiry_update_status' enq.pk 'In Progress' %}" class="btn btn-outline-warning" title="In Progress">Review</a>
+                      <a href="{% url 'dealership:enquiry_update_status' enq.pk 'Responded' %}" class="btn btn-outline-primary" title="Responded">Responded</a>
+                      <a href="{% url 'dealership:enquiry_update_status' enq.pk 'Closed' %}" class="btn btn-outline-success" title="Close">Close</a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted">No customer enquiries received yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

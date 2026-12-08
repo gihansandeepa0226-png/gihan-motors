@@ -1,0 +1,180 @@
+{% extends 'dealership/base.html' %}
+{% load static %}
+
+{% block title %}Book a Test Drive | Gihan Motors{% endblock %}
+
+{% block content %}
+<div class="py-4 bg-white border-bottom">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'dealership:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'dealership:car_list' %}">Showroom</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Book a Test Drive</li>
+      </ol>
+    </nav>
+    <h1 class="font-serif display-6 mb-1" style="color: var(--vm-forest-primary);">Schedule a Private Road Trial</h1>
+    <p class="text-muted mb-0 small">
+      Experience the refined performance and comfort of any motorcar in our collection on a dedicated test drive route.
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4 justify-content-center">
+    <!-- Form Card -->
+    <div class="col-lg-8">
+      <div class="bg-white p-4 p-md-5 rounded-3 border shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="rounded-circle p-3 text-warning bg-light fs-3">
+            <i class="bi bi-calendar2-check-fill"></i>
+          </div>
+          <div>
+            <h3 class="font-serif fs-4 mb-0" style="color: var(--vm-forest-primary);">Test Drive Appointment Details</h3>
+            <small class="text-muted">Appointments are confirmed within 2 business hours by our concierge desk.</small>
+          </div>
+        </div>
+
+        {% if selected_car %}
+          <!-- Selected Car Preview Banner -->
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-4" style="background-color: var(--vm-forest-subtle); border: 1px solid rgba(11, 43, 32, 0.15);">
+            {% if selected_car.image %}
+              <img src="{{ selected_car.image.url }}" alt="{{ selected_car.display_title }}" style="width: 100px; height: 65px; object-fit: cover; border-radius: 6px;">
+            {% endif %}
+            <div class="flex-grow-1">
+              <span class="badge bg-warning text-dark mb-1">Selected Vehicle</span>
+              <h5 class="mb-0 fw-bold font-serif">{{ selected_car.year }} {{ selected_car.make.name }} {{ selected_car.model }}</h5>
+              <small class="text-muted">Price: Rs. {{ selected_car.price|floatformat:2 }} &middot; {{ selected_car.transmission }}</small>
+            </div>
+            <a href="{% url 'dealership:test_drive' %}" class="btn btn-sm btn-outline-secondary" title="Change Vehicle">Change</a>
+          </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'dealership:test_drive' %}">
+          {% csrf_token %}
+
+          <!-- Vehicle Selection -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">1. Select Vehicle <span class="text-danger">*</span></label>
+            {{ form.car }}
+            {% if form.car.errors %}
+              <div class="text-danger small mt-1">{{ form.car.errors.0 }}</div>
+            {% endif %}
+            <small class="form-text text-muted">Only unsold vehicles currently in stock are available for road trials.</small>
+          </div>
+
+          <!-- Preferred Date & Time -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">2. Preferred Date <span class="text-danger">*</span></label>
+              {{ form.booking_date }}
+              {% if form.booking_date.errors %}
+                <div class="text-danger small mt-1">{{ form.booking_date.errors.0 }}</div>
+              {% endif %}
+              <small class="form-text text-muted">Must be today or an upcoming date.</small>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase">3. Preferred Time Slot <span class="text-danger">*</span></label>
+              {{ form.time_slot }}
+              {% if form.time_slot.errors %}
+                <div class="text-danger small mt-1">{{ form.time_slot.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Customer Contact Details -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">4. Driver Contact Details</label>
+            <div class="row g-3">
+              <div class="col-md-12">
+                {{ form.full_name }}
+                {% if form.full_name.errors %}
+                  <div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6">
+                {{ form.email }}
+                {% if form.email.errors %}
+                  <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6">
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                  <div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Special Requests / Notes -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">5. Special Notes or Route Preferences (Optional)</label>
+            {{ form.special_requests }}
+            {% if form.special_requests.errors %}
+              <div class="text-danger small mt-1">{{ form.special_requests.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Driving Licence Confirmation -->
+          <div class="mb-4 p-3 bg-light rounded-3 border">
+            <div class="form-check">
+              {{ form.has_valid_license }}
+              <label class="form-check-label small fw-semibold" for="{{ form.has_valid_license.id_for_label }}">
+                I confirm that I hold a current, full, valid driving licence (LK or International equivalent) and will present it alongside photographic ID upon arrival.
+              </label>
+            </div>
+            {% if form.has_valid_license.errors %}
+              <div class="text-danger small mt-2">{{ form.has_valid_license.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Submit Button -->
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-gold btn-lg py-3">
+              <i class="bi bi-check2-circle me-2"></i> Confirm & Book Test Drive Appointment
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Side Information -->
+    <div class="col-lg-4">
+      <div class="bg-white p-4 rounded-3 border shadow-sm mb-4">
+        <h4 class="font-serif fs-5 mb-3" style="color: var(--vm-forest-primary);">
+          <i class="bi bi-info-circle text-warning me-2"></i>What to Expect
+        </h4>
+        <ul class="list-unstyled d-flex flex-column gap-3 small text-muted mb-0">
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-person-badge text-warning fs-5"></i>
+            <div><strong>Dedicated Specialist:</strong> A certified product concierge will walk you through vehicle features and dynamic modes.</div>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-compass text-warning fs-5"></i>
+            <div><strong>Bespoke Route:</strong> Choose between London urban refinement or open dual carriageway performance trials.</div>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-shield-check text-warning fs-5"></i>
+            <div><strong>Fully Insured:</strong> Comprehensive dealer motor trial insurance coverage is included at no cost.</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-3 text-white" style="background: var(--vm-forest-dark); border: 1px solid rgba(197, 155, 63, 0.3);">
+        <h5 class="font-serif text-warning mb-2">Showroom Location</h5>
+        <p class="small text-white-50 mb-3">
+          Gihan Motors Showroom<br>
+          No: 215 E, Kandalanda<br>
+          Homagama, Sri Lanka
+        </p>
+        <div class="small text-white-50">
+          <i class="bi bi-telephone text-warning me-1"></i> Direct Line: 078 135 6017<br>
+          <i class="bi bi-envelope text-warning me-1"></i> testdrives@gihanmotors.lk
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
